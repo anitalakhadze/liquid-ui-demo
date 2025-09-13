@@ -11,7 +11,7 @@ while true; do
     echo "[$(date)] Starting Claude process..."
     
     # Run Claude and wait for it to complete
-    claude -p "Read ai/CLAUDE.md, identify exactly what to do, append your working plan to ai/TODO.ai.md, and continue working" --dangerously-skip-permissions
+    claude -p "Read ai/CLAUDE.md, identify exactly what to do, append your working plan to ai/TODO.ai.md, and continue working"
     
     # Get the exit status
     EXIT_STATUS=$?

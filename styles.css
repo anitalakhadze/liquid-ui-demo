@@ -1,0 +1,482 @@
+/* CSS Variables for easy customization */
+:root {
+  --bezel-width: 2px;
+  --refraction-scale: 20;
+  --specular-opacity: 0.2;
+  --glass-opacity: 0.08;
+  --blur-level: 12px;
+  --glass-border-radius: 20px;
+  --primary-color: #007AFF;
+  --secondary-color: #6C757D;
+  --text-color: rgba(255, 255, 255, 0.9);
+  --text-color-fallback: #333333;
+  --background-alpha: 0.1;
+
+  /* Dynamic light reflection properties */
+  --light-x: 50%;
+  --light-y: 30%;
+  --light-intensity: 1;
+  --glass-tilt-x: 0deg;
+  --glass-tilt-y: 0deg;
+  --reflection-offset-x: 0px;
+  --reflection-offset-y: 0px;
+  --glass-saturation: 180%;
+}
+
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text-color);
+  background: #000;
+}
+
+/* Background patterns */
+.background-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg,
+    #667eea 0%,
+    #764ba2 25%,
+    #f093fb 50%,
+    #f5576c 75%,
+    #4facfe 100%);
+  z-index: -1;
+  transition: background 0.5s ease;
+}
+
+/* Checkerboard pattern */
+.background-gradient.checkerboard {
+  background:
+    repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 40px 40px;
+}
+
+/* Container */
+/* WebGL Canvas for droplet effect */
+#dropletCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#sourceImage {
+  display: none;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* Apple-style liquid glass panel with advanced effects */
+.glass-panel {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--glass-border-radius);
+  cursor: move;
+  overflow: hidden;
+  display: flex;
+  font-weight: 600;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 2.2);
+
+  /* Refined glass styling from sample */
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6),
+              0 16px 32px rgba(0, 0, 0, 0.12);
+  backdrop-filter: url(#glass-distortion);
+  -webkit-backdrop-filter: url(#glass-distortion);
+}
+
+.liquidGlass-effect {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  backdrop-filter: blur(3px);
+  filter: url(#glass-distortion);
+  overflow: hidden;
+}
+
+.liquidGlass-tint {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.50);
+}
+
+.liquidGlass-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow: inset 2px 2px 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px -1px 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+/* Apple-style liquid shine overlay */
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: calc(var(--glass-border-radius) + 2px);
+  background:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.1) 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.05) 75%,
+      rgba(255, 255, 255, 0.3) 100%),
+    radial-gradient(ellipse at var(--light-x) var(--light-y),
+      rgba(255, 255, 255, calc(0.4 * var(--light-intensity))) 0%,
+      rgba(255, 255, 255, calc(0.15 * var(--light-intensity))) 30%,
+      transparent 60%);
+  backdrop-filter: blur(1px);
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.1s ease-out;
+}
+
+
+/* Dynamic specular highlight for curved edges */
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  height: 40%;
+  border-radius: calc(var(--glass-border-radius) - 4px);
+  background:
+    radial-gradient(ellipse at var(--light-x) 20%,
+      rgba(255, 255, 255, calc(var(--specular-opacity) * var(--light-intensity))) 0%,
+      rgba(255, 255, 255, calc(var(--specular-opacity) * 0.5 * var(--light-intensity))) 40%,
+      transparent 70%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, calc(var(--specular-opacity) * var(--light-intensity))) 0%,
+      rgba(255, 255, 255, calc(var(--specular-opacity) * 0.3 * var(--light-intensity))) 50%,
+      transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: background 0.1s ease-out;
+}
+
+/* When dragging - enhanced with dynamic light reflection */
+.glass-panel.dragging {
+  position: fixed;
+  z-index: 1000;
+  transition: none;
+  transform: scale(1.02)
+             rotateX(var(--glass-tilt-x))
+             rotateY(var(--glass-tilt-y));
+  transform-style: preserve-3d;
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.4),
+    0 8px 24px rgba(0, 0, 0, 0.2),
+    var(--reflection-offset-x) var(--reflection-offset-y) 16px rgba(255, 255, 255, calc(var(--light-intensity) * 0.1)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.4 * var(--light-intensity))),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Form header as drag handle */
+.form-header {
+  cursor: move;
+  user-select: none;
+}
+
+/* Chromium-specific liquid glass effect */
+@supports (backdrop-filter: url(#liquidGlassFilter)) {
+  .glass-panel.liquid-active {
+    backdrop-filter: url(#liquidGlassFilter);
+  }
+}
+
+/* Fallback for non-Chromium browsers and when liquid glass is OFF */
+.glass-panel.fallback {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(15px) saturate(1.8);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Improve text readability in fallback mode */
+.glass-panel.fallback .form-header h1,
+.glass-panel.fallback .form-header p,
+.glass-panel.fallback .transparency-note,
+.glass-panel.fallback .demo-text,
+.glass-panel.fallback .control-label {
+  color: #333333;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.glass-panel.fallback .control-btn {
+  color: #333333;
+  border-color: rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.glass-panel.fallback .control-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: #000000;
+}
+
+.glass-panel.fallback .pattern-btn.active {
+  background: rgba(0, 122, 255, 0.8);
+  border-color: rgba(0, 122, 255, 0.9);
+  color: white;
+}
+
+/* High contrast mode fallback */
+@media (prefers-contrast: high) {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text-color-fallback);
+    backdrop-filter: blur(2px);
+  }
+
+  .form-label,
+  .form-header h1,
+  .form-header p {
+    color: var(--text-color-fallback);
+  }
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .glass-panel {
+    transition: none;
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Panel content */
+.panel-content {
+  position: relative;
+  z-index: 3;
+  padding: 2rem;
+  width: 100%;
+}
+
+/* Form header */
+.form-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.form-header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.form-header p {
+  font-size: 1rem;
+  opacity: 0.8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.transparency-note {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 0.5rem;
+  font-style: italic;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Simplified glass content */
+.glass-content {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.demo-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text-color);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+
+
+/* Effect controls */
+.effect-controls {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.control-btn {
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-color);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(2px) saturate(180%) brightness(1.2);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.control-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.2) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.control-btn:hover::before {
+  opacity: 1;
+}
+
+.control-btn:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.4),
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.control-btn[aria-pressed="true"] {
+  background: rgba(0, 255, 0, 0.2);
+  border-color: rgba(0, 255, 0, 0.3);
+}
+
+.control-btn[aria-pressed="false"] {
+  background: rgba(255, 0, 0, 0.2);
+  border-color: rgba(255, 0, 0, 0.3);
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .glass-panel {
+    padding: 1.5rem;
+  }
+
+  .form-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+}
+
+/* Animation for glass panel entrance */
+@keyframes glassEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.glass-panel {
+  animation: glassEntrance 0.6s ease-out;
+}
+
+/* Focus styles for accessibility */
+.control-btn:focus {
+  position: relative;
+  z-index: 10;
+}
+
+
+/* Pattern controls */
+.pattern-controls {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-color);
+}
+
+.pattern-btn {
+  margin: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.pattern-btn.active {
+  background: rgba(0, 122, 255, 0.4);
+  border-color: rgba(0, 122, 255, 0.8);
+  color: white;
+  box-shadow:
+    0 2px 8px rgba(0, 122, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 122, 255, 0.3);
+}
+
+.pattern-btn.active:hover {
+  background: rgba(0, 122, 255, 0.5);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 12px rgba(0, 122, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 122, 255, 0.4);
+}

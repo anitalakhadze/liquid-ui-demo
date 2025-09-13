@@ -66,3 +66,19 @@ Code style & comments
 README content (brief)
 - What the project is, how to open (open index.html in Chromium for full effect), known limits (Chrome-only for SVG-as-backdrop-filter), and how to tweak CSS variables.
 - Short note about progressive-enhancement and accessibility support.
+
+## TODO
+
+- [X] Add a switcher that allows cycling the background pattern between default, checkerboard pattern, and gridlines pattern to showcase the transparency of the form.
+- [X] Make the main form draggable around to showcase how it passes the light from the below.
+- [X] The form must simulate (similar to https://kube.io/blog/liquid-glass-css-svg/), an actual transparent glass with curved edges.
+- [X] BUG: main form is not draggable but should be
+- [X] BUG: form is not transparent but should be
+- [X] BUG: when dragging the form around, it should simulate the behavior of moving a glass across the surface. It should reflect the light like a natural glass would do.
+- [X] Remove name, email, message fields from the form, they are not needed, as well as enable-notifications button. 
+- [X] Remove 'Gridlines' option from the pattern switcher.
+- [X] When liquid glass is on, the toggle should have text "Liquid Glass is ON", when off - "Liquid Glass is OFF"
+- [X] When liquid glass is off, text is not readable on the form because of the font color. Improve readability.
+- [X] Check out this page https://codepen.io/lassiterda/pen/vEOpqMa and copy the style and code
+- [X] Read ai/liquid-glass-sample.html, ai/liquid-glass-sample.js and ai/liquid-glass-sample.css and use the implementation there to make transparency more like a uniform droplet, instead of a warped glass (current).
+- [ ] Apply the style from ai/liquid-glass-sample.css to our liquid glass form
